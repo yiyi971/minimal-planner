@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="极简规划" />
+  <title>极简规划 · 待办 / 日程 / 事务</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 顶部栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◳</span>
+      <span class="brand-name">极简规划</span>
+    </div>
+    <div class="topbar-right">
+      <span id="syncState" class="sync-dot" title="同步状态"></span>
+      <button id="openSettings" class="icon-btn" aria-label="设置">⚙</button>
+    </div>
+  </header>
+
+  <!-- 主内容 -->
+  <main class="content">
+    <!-- 待办 -->
+    <section class="view" id="view-todo" data-view="todo">
+      <div class="view-head">
+        <h1>待办</h1>
+        <span class="count" id="todoCount"></span>
+      </div>
+      <form class="add-row" id="todoAddForm" autocomplete="off">
+        <input type="text" id="todoInput" placeholder="添加一条待办…" maxlength="200" />
+        <input type="date" id="todoDateStart" class="date-input" title="开始日期（可选）" />
+        <input type="date" id="todoDateEnd" class="date-input" title="结束日期（可选）" />
+        <button type="submit" class="add-btn">＋</button>
+      </form>
+      <ul class="list" id="todoList"></ul>
+      <p class="empty" id="todoEmpty" hidden>还没有待办，添加一条试试。</p>
+    </section>
+
+    <!-- 日程 -->
+    <section class="view" id="view-schedule" data-view="schedule" hidden>
+      <div class="view-head">
+        <h1>日程</h1>
+        <div class="month-nav">
+          <button class="icon-btn" id="prevMonth" aria-label="上个月">‹</button>
+          <span id="monthLabel" class="month-label"></span>
+          <button class="icon-btn" id="nextMonth" aria-label="下个月">›</button>
+        </div>
+      </div>
+      <div class="calendar" id="calendar"></div>
+      <div class="day-panel">
+        <div class="day-head">
+          <span id="dayLabel" class="day-label"></span>
+          <button class="link-btn" id="addScheduleBtn">＋ 安排</button>
+        </div>
+        <ul class="list" id="scheduleList"></ul>
+        <p class="empty" id="scheduleEmpty" hidden>这一天还没有安排。</p>
+      </div>
+    </section>
+
+    <!-- 个人规划 -->
+    <section class="view" id="view-plan" data-view="plan" hidden>
+      <div class="view-head">
+        <h1>个人规划</h1>
+        <button class="link-btn" id="addPlanBtn">＋ 新规划</button>
+      </div>
+      <div class="board" id="board">
+        <div class="column" data-status="planned">
+          <div class="col-head"><span>规划中</span><span class="count" id="planCount-planned"></span></div>
+          <ul class="list" id="planList-planned"></ul>
+        </div>
+        <div class="column" data-status="doing">
+          <div class="col-head"><span>进行中</span><span class="count" id="planCount-doing"></span></div>
+          <ul class="list" id="planList-doing"></ul>
+        </div>
+        <div class="column" data-status="done">
+          <div class="col-head"><span>已完成</span><span class="count" id="planCount-done"></span></div>
+          <ul class="list" id="planList-done"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部导航 -->
+  <nav class="tabbar">
+    <button class="tab active" data-tab="todo"><span class="tab-ico">✓</span><span>待办</span></button>
+    <button class="tab" data-tab="schedule"><span class="tab-ico">▦</span><span>日程</span></button>
+    <button class="tab" data-tab="plan"><span class="tab-ico">☰</span><span>规划</span></button>
+  </nav>
+
+  <!-- 设置抽屉 -->
+  <div class="drawer-mask" id="drawerMask" hidden></div>
+  <aside class="drawer" id="drawer" hidden>
+    <div class="drawer-head">
+      <h2>设置</h2>
+      <button class="icon-btn" id="closeSettings" aria-label="关闭">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- 主页面 -->
+      <div id="drawerMain">
+        <button class="btn" id="openCfgPane">修改 Supabase 配置</button>
+
+        <hr class="sep" />
+
+      <div id="authArea">
+        <div id="loginForm">
+          <div class="field">
+            <label>邮箱</label>
+            <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label>密码</label>
+            <input type="password" id="authPass" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <div class="row2">
+            <button class="btn" id="loginBtn">登录</button>
+            <button class="btn ghost" id="signupBtn">注册</button>
+          </div>
+          <p class="hint" id="authHint"></p>
+        </div>
+        <div id="userArea" hidden>
+          <p class="user-line">已登录：<b id="userEmail"></b></p>
+          <div class="row2">
+            <button class="btn" id="syncNowBtn">立即同步</button>
+            <button class="btn ghost" id="logoutBtn">退出</button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="sep" />
+
+      <div class="field">
+        <label>本地备份</label>
+        <div class="row2">
+          <button class="btn ghost" id="exportBtn">导出 JSON</button>
+          <button class="btn ghost" id="importBtn">导入 JSON</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+      <p class="hint">未配置云端时，数据仅保存在本机浏览器。配置并登录后会自动同步到所有设备。</p>
+      </div><!-- /drawerMain -->
+
+      <!-- Supabase 配置二级页面 -->
+      <div id="drawerCfg" hidden>
+        <div class="subhead">
+          <button class="icon-btn" id="cfgBack" aria-label="返回">‹</button>
+          <span>Supabase 配置</span>
+        </div>
+        <div class="field">
+          <label>Supabase 项目 URL</label>
+          <input type="url" id="cfgUrl" placeholder="https://xxxx.supabase.co" />
+        </div>
+        <div class="field">
+          <label>Anon Key（公开密钥）</label>
+          <input type="text" id="cfgKey" placeholder="eyJhbGciOi..." />
+        </div>
+        <button class="btn" id="saveCfg">保存配置</button>
+        <p class="hint" id="cfgHint">配置已内置，一般无需修改；如需更换 Supabase 项目可在此覆盖。</p>
+      </div>
+    </div><!-- /drawer-body -->
+  </aside>
+
+  <!-- 编辑弹层（待办/日程/事务共用） -->
+  <div class="sheet-mask" id="sheetMask" hidden></div>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-head">
+      <h3 id="sheetTitle">编辑</h3>
+      <button class="icon-btn" id="sheetClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label>标题</label>
+        <input type="text" id="editTitle" maxlength="200" />
+      </div>
+      <div class="field" id="editDateField">
+        <label id="editDateLabel">开始日期</label>
+        <input type="date" id="editDate" />
+      </div>
+      <div class="field" id="editDateEndField" hidden>
+        <label>结束日期（可选）</label>
+        <input type="date" id="editDateEnd" />
+      </div>
+      <div class="field" id="editTimeField" hidden>
+        <label>时间</label>
+        <input type="time" id="editTime" />
+      </div>
+      <div class="field" id="editPriorityField">
+        <label>优先级</label>
+        <div class="seg" id="editPriority">
+          <button data-v="3">高</button>
+          <button data-v="2" class="on">中</button>
+          <button data-v="1">低</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>备注</label>
+        <textarea id="editNote" rows="3" maxlength="2000"></textarea>
+      </div>
+      <div class="row2">
+        <button class="btn danger" id="editDelete">删除</button>
+        <button class="btn" id="editSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
